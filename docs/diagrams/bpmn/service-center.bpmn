@@ -1,0 +1,277 @@
+
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions
+    xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+    xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+    xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+    xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+    xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0"
+    id="Definitions_1"
+    targetNamespace="http://service-center/bpmn">
+
+    <bpmn:process id="ServiceCenter" name="Сервисный центр" isExecutable="false">
+
+        <bpmn:startEvent id="Start" name="Поступление заявки"/>
+
+        <bpmn:task id="Receive" name="Принять заявку"/>
+
+        <bpmn:exclusiveGateway id="Free" name="Есть свободный мастер?"/>
+
+        <bpmn:exclusiveGateway id="Full" name="Буфер заполнен?"/>
+
+        <bpmn:task id="Evict" name="Вытеснить самую старую ожидающую заявку и учесть её отказ (Д1ОО3)"/>
+
+        <bpmn:task id="Buffer" name="Поместить новую заявку в буфер по кольцу (Д1ОЗ1)"/>
+
+        <bpmn:eventBasedGateway id="Wait" name="Ожидание в буфере"/>
+
+        <bpmn:intermediateCatchEvent id="Selected" name="Заявка выбрана по LIFO (Д2Б2)">
+            <bpmn:conditionalEventDefinition>
+                <bpmn:condition>Заявка выбрана</bpmn:condition>
+            </bpmn:conditionalEventDefinition>
+        </bpmn:intermediateCatchEvent>
+
+        <bpmn:intermediateCatchEvent id="Rejected" name="Заявка вытеснена">
+            <bpmn:conditionalEventDefinition>
+                <bpmn:condition>Заявка вытеснена</bpmn:condition>
+            </bpmn:conditionalEventDefinition>
+        </bpmn:intermediateCatchEvent>
+
+        <bpmn:exclusiveGateway id="Merge"/>
+
+        <bpmn:task id="Assign" name="Назначить мастера по кольцу (Д2П2)"/>
+
+        <bpmn:task id="Repair" name="Выполнить ремонт (ПЗ1)"/>
+
+        <bpmn:task id="Statistics" name="Учесть обслуживание и освободить мастера"/>
+
+        <bpmn:endEvent id="Completed" name="Заявка обслужена"/>
+
+        <bpmn:endEvent id="Failure" name="Отказ"/>
+
+        <bpmn:sequenceFlow id="F1" sourceRef="Start" targetRef="Receive"/>
+        <bpmn:sequenceFlow id="F2" sourceRef="Receive" targetRef="Free"/>
+        <bpmn:sequenceFlow id="F3" name="Да" sourceRef="Free" targetRef="Merge"/>
+        <bpmn:sequenceFlow id="F4" name="Нет" sourceRef="Free" targetRef="Full"/>
+        <bpmn:sequenceFlow id="F5" name="Да" sourceRef="Full" targetRef="Evict"/>
+        <bpmn:sequenceFlow id="F6" name="Нет" sourceRef="Full" targetRef="Buffer"/>
+        <bpmn:sequenceFlow id="F7" sourceRef="Evict" targetRef="Buffer"/>
+        <bpmn:sequenceFlow id="F8" sourceRef="Buffer" targetRef="Wait"/>
+        <bpmn:sequenceFlow id="F9" sourceRef="Wait" targetRef="Selected"/>
+        <bpmn:sequenceFlow id="F10" sourceRef="Wait" targetRef="Rejected"/>
+        <bpmn:sequenceFlow id="F11" sourceRef="Selected" targetRef="Merge"/>
+        <bpmn:sequenceFlow id="F12" sourceRef="Rejected" targetRef="Failure"/>
+        <bpmn:sequenceFlow id="F13" sourceRef="Merge" targetRef="Assign"/>
+        <bpmn:sequenceFlow id="F14" sourceRef="Assign" targetRef="Repair"/>
+        <bpmn:sequenceFlow id="F15" sourceRef="Repair" targetRef="Statistics"/>
+        <bpmn:sequenceFlow id="F16" sourceRef="Statistics" targetRef="Completed"/>
+
+    </bpmn:process>
+
+    <bpmndi:BPMNDiagram id="Diagram_1">
+        <bpmndi:BPMNPlane id="Plane_1" bpmnElement="ServiceCenter">
+
+            <bpmndi:BPMNShape id="Start_di" bpmnElement="Start"
+                bioc:fill="#E2EFDA" bioc:stroke="#507B48">
+                <dc:Bounds x="132" y="18" width="36" height="36"/>
+                <bpmndi:BPMNLabel>
+                    <dc:Bounds x="180" y="22" width="125" height="28"/>
+                </bpmndi:BPMNLabel>
+            </bpmndi:BPMNShape>
+
+            <bpmndi:BPMNShape id="Receive_di" bpmnElement="Receive"
+                bioc:fill="#FEFECE" bioc:stroke="#A80036">
+                <dc:Bounds x="75" y="75" width="150" height="55"/>
+            </bpmndi:BPMNShape>
+
+            <bpmndi:BPMNShape id="Free_di" bpmnElement="Free"
+                isMarkerVisible="true"
+                bioc:fill="#FEFECE" bioc:stroke="#A80036">
+                <dc:Bounds x="125" y="165" width="50" height="50"/>
+                <bpmndi:BPMNLabel>
+                    <dc:Bounds x="5" y="170" width="110" height="40"/>
+                </bpmndi:BPMNLabel>
+            </bpmndi:BPMNShape>
+
+            <bpmndi:BPMNShape id="Full_di" bpmnElement="Full"
+                isMarkerVisible="true"
+                bioc:fill="#FEFECE" bioc:stroke="#A80036">
+                <dc:Bounds x="375" y="165" width="50" height="50"/>
+                <bpmndi:BPMNLabel>
+                    <dc:Bounds x="340" y="130" width="120" height="28"/>
+                </bpmndi:BPMNLabel>
+            </bpmndi:BPMNShape>
+
+            <bpmndi:BPMNShape id="Evict_di" bpmnElement="Evict"
+                bioc:fill="#FEFECE" bioc:stroke="#A80036">
+                <dc:Bounds x="310" y="245" width="180" height="70"/>
+            </bpmndi:BPMNShape>
+
+            <bpmndi:BPMNShape id="Buffer_di" bpmnElement="Buffer"
+                bioc:fill="#FEFECE" bioc:stroke="#A80036">
+                <dc:Bounds x="310" y="345" width="180" height="65"/>
+            </bpmndi:BPMNShape>
+
+            <bpmndi:BPMNShape id="Wait_di" bpmnElement="Wait"
+                bioc:fill="#FEFECE" bioc:stroke="#A80036">
+                <dc:Bounds x="375" y="445" width="50" height="50"/>
+                <bpmndi:BPMNLabel>
+                    <dc:Bounds x="435" y="425" width="115" height="32"/>
+                </bpmndi:BPMNLabel>
+            </bpmndi:BPMNShape>
+
+            <bpmndi:BPMNShape id="Selected_di" bpmnElement="Selected"
+                bioc:fill="#FEFECE" bioc:stroke="#A80036">
+                <dc:Bounds x="282" y="532" width="36" height="36"/>
+                <bpmndi:BPMNLabel>
+                    <dc:Bounds x="255" y="578" width="135" height="36"/>
+                </bpmndi:BPMNLabel>
+            </bpmndi:BPMNShape>
+
+            <bpmndi:BPMNShape id="Rejected_di" bpmnElement="Rejected"
+                bioc:fill="#FEFECE" bioc:stroke="#A80036">
+                <dc:Bounds x="502" y="532" width="36" height="36"/>
+                <bpmndi:BPMNLabel>
+                    <dc:Bounds x="545" y="535" width="85" height="30"/>
+                </bpmndi:BPMNLabel>
+            </bpmndi:BPMNShape>
+
+            <bpmndi:BPMNShape id="Merge_di" bpmnElement="Merge"
+                isMarkerVisible="true"
+                bioc:fill="#FEFECE" bioc:stroke="#A80036">
+                <dc:Bounds x="125" y="610" width="50" height="50"/>
+            </bpmndi:BPMNShape>
+
+            <bpmndi:BPMNShape id="Assign_di" bpmnElement="Assign"
+                bioc:fill="#FEFECE" bioc:stroke="#A80036">
+                <dc:Bounds x="60" y="685" width="180" height="55"/>
+            </bpmndi:BPMNShape>
+
+            <bpmndi:BPMNShape id="Repair_di" bpmnElement="Repair"
+                bioc:fill="#FEFECE" bioc:stroke="#A80036">
+                <dc:Bounds x="60" y="765" width="180" height="55"/>
+            </bpmndi:BPMNShape>
+
+            <bpmndi:BPMNShape id="Statistics_di" bpmnElement="Statistics"
+                bioc:fill="#FEFECE" bioc:stroke="#A80036">
+                <dc:Bounds x="60" y="845" width="180" height="60"/>
+            </bpmndi:BPMNShape>
+
+            <bpmndi:BPMNShape id="Completed_di" bpmnElement="Completed"
+                bioc:fill="#E2EFDA" bioc:stroke="#507B48">
+                <dc:Bounds x="132" y="935" width="36" height="36"/>
+                <bpmndi:BPMNLabel>
+                    <dc:Bounds x="180" y="940" width="125" height="28"/>
+                </bpmndi:BPMNLabel>
+            </bpmndi:BPMNShape>
+
+            <bpmndi:BPMNShape id="Failure_di" bpmnElement="Failure"
+                bioc:fill="#F4CCCC" bioc:stroke="#A80036">
+                <dc:Bounds x="502" y="617" width="36" height="36"/>
+                <bpmndi:BPMNLabel>
+                    <dc:Bounds x="545" y="625" width="55" height="20"/>
+                </bpmndi:BPMNLabel>
+            </bpmndi:BPMNShape>
+
+            <bpmndi:BPMNEdge id="F1_di" bpmnElement="F1" bioc:stroke="#555555">
+                <di:waypoint x="150" y="54"/>
+                <di:waypoint x="150" y="75"/>
+            </bpmndi:BPMNEdge>
+
+            <bpmndi:BPMNEdge id="F2_di" bpmnElement="F2" bioc:stroke="#555555">
+                <di:waypoint x="150" y="130"/>
+                <di:waypoint x="150" y="165"/>
+            </bpmndi:BPMNEdge>
+
+            <bpmndi:BPMNEdge id="F3_di" bpmnElement="F3" bioc:stroke="#555555">
+                <di:waypoint x="150" y="215"/>
+                <di:waypoint x="150" y="610"/>
+                <bpmndi:BPMNLabel>
+                    <dc:Bounds x="160" y="235" width="30" height="18"/>
+                </bpmndi:BPMNLabel>
+            </bpmndi:BPMNEdge>
+
+            <bpmndi:BPMNEdge id="F4_di" bpmnElement="F4" bioc:stroke="#555555">
+                <di:waypoint x="175" y="190"/>
+                <di:waypoint x="375" y="190"/>
+                <bpmndi:BPMNLabel>
+                    <dc:Bounds x="260" y="170" width="35" height="18"/>
+                </bpmndi:BPMNLabel>
+            </bpmndi:BPMNEdge>
+
+            <bpmndi:BPMNEdge id="F5_di" bpmnElement="F5" bioc:stroke="#555555">
+                <di:waypoint x="400" y="215"/>
+                <di:waypoint x="400" y="245"/>
+                <bpmndi:BPMNLabel>
+                    <dc:Bounds x="410" y="220" width="25" height="18"/>
+                </bpmndi:BPMNLabel>
+            </bpmndi:BPMNEdge>
+
+            <bpmndi:BPMNEdge id="F6_di" bpmnElement="F6" bioc:stroke="#555555">
+                <di:waypoint x="425" y="190"/>
+                <di:waypoint x="550" y="190"/>
+                <di:waypoint x="550" y="377"/>
+                <di:waypoint x="490" y="377"/>
+                <bpmndi:BPMNLabel>
+                    <dc:Bounds x="500" y="170" width="35" height="18"/>
+                </bpmndi:BPMNLabel>
+            </bpmndi:BPMNEdge>
+
+            <bpmndi:BPMNEdge id="F7_di" bpmnElement="F7" bioc:stroke="#555555">
+                <di:waypoint x="400" y="315"/>
+                <di:waypoint x="400" y="345"/>
+            </bpmndi:BPMNEdge>
+
+            <bpmndi:BPMNEdge id="F8_di" bpmnElement="F8" bioc:stroke="#555555">
+                <di:waypoint x="400" y="410"/>
+                <di:waypoint x="400" y="445"/>
+            </bpmndi:BPMNEdge>
+
+            <bpmndi:BPMNEdge id="F9_di" bpmnElement="F9" bioc:stroke="#555555">
+                <di:waypoint x="375" y="470"/>
+                <di:waypoint x="300" y="470"/>
+                <di:waypoint x="300" y="532"/>
+            </bpmndi:BPMNEdge>
+
+            <bpmndi:BPMNEdge id="F10_di" bpmnElement="F10" bioc:stroke="#555555">
+                <di:waypoint x="425" y="470"/>
+                <di:waypoint x="520" y="470"/>
+                <di:waypoint x="520" y="532"/>
+            </bpmndi:BPMNEdge>
+
+            <bpmndi:BPMNEdge id="F11_di" bpmnElement="F11" bioc:stroke="#555555">
+                <di:waypoint x="282" y="550"/>
+                <di:waypoint x="240" y="550"/>
+                <di:waypoint x="240" y="635"/>
+                <di:waypoint x="175" y="635"/>
+            </bpmndi:BPMNEdge>
+
+            <bpmndi:BPMNEdge id="F12_di" bpmnElement="F12" bioc:stroke="#555555">
+                <di:waypoint x="520" y="568"/>
+                <di:waypoint x="520" y="617"/>
+            </bpmndi:BPMNEdge>
+
+            <bpmndi:BPMNEdge id="F13_di" bpmnElement="F13" bioc:stroke="#555555">
+                <di:waypoint x="150" y="660"/>
+                <di:waypoint x="150" y="685"/>
+            </bpmndi:BPMNEdge>
+
+            <bpmndi:BPMNEdge id="F14_di" bpmnElement="F14" bioc:stroke="#555555">
+                <di:waypoint x="150" y="740"/>
+                <di:waypoint x="150" y="765"/>
+            </bpmndi:BPMNEdge>
+
+            <bpmndi:BPMNEdge id="F15_di" bpmnElement="F15" bioc:stroke="#555555">
+                <di:waypoint x="150" y="820"/>
+                <di:waypoint x="150" y="845"/>
+            </bpmndi:BPMNEdge>
+
+            <bpmndi:BPMNEdge id="F16_di" bpmnElement="F16" bioc:stroke="#555555">
+                <di:waypoint x="150" y="905"/>
+                <di:waypoint x="150" y="935"/>
+            </bpmndi:BPMNEdge>
+
+        </bpmndi:BPMNPlane>
+    </bpmndi:BPMNDiagram>
+
+</bpmn:definitions>

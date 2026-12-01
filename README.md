@@ -47,6 +47,8 @@
 | Диаграмма классов | [SVG](docs/diagrams/class/class-diagram.svg) | [PlantUML](docs/diagrams/class/class-diagram.puml) |
 | Диаграмма последовательности | [SVG](docs/diagrams/sequence/main-flow.svg) | [PlantUML](docs/diagrams/sequence/main-flow.puml) |
 | Блок-схема с дорожками | [SVG](docs/diagrams/flowchart/system-flow.svg) | [PlantUML](docs/diagrams/flowchart/system-flow.puml) |
+| BPMN-диаграмма | [SVG](docs/diagrams/bpmn/service-center.svg) | [BPMN](docs/diagrams/bpmn/service-center.bpmn) |
+| Блок-схема алгоритма | [SVG](docs/diagrams/algorithm/algorithm.svg) | [PlantUML](docs/diagrams/algorithm/algorithm.puml) |
 
 Диаграммы актуализированы с учётом программной реализации пошагового и автоматического режимов.
 
